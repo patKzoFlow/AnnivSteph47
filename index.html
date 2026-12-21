@@ -376,14 +376,13 @@ function guessA(n,free){
   const msg=free?"Réponse offerte : c'était "+p+" !":ok?"Bien vu, c'était "+p+" !":"Raté ! C'était "+p+". À "+p+" de raconter son histoire !";
   d.className="done has"+(ok?"":" no");d.innerHTML="";
   if(AV[p]){const im=document.createElement("img");im.className="av";im.src=AV[p];im.alt=p;d.appendChild(im)}
-  const sp=document.createElement("span");sp.textContent=msg;d.appendChild(sp);d.hidden=false;
+  const c=Object.keys(u.g).filter(x=>u.g[x]===x).length;
+  let bonus="";
+  if(c>=3&&!u.gift){u.gift=true;bonus=" "+winGift()+" Tu peux quand même finir la série !"}
+  const sp=document.createElement("span");sp.textContent=msg+(rem(u).length?bonus:"");d.appendChild(sp);d.hidden=false;
   if(!rem(u).length){
     u.done=true;
-    const c=Object.keys(u.g).filter(x=>u.g[x]===x).length;
-    let extra;
-    if(c>=3&&!u.gift){u.gift=true;extra=winGift()}
-    else if(c>=3)extra="";
-    else extra="Pas de cadeau sur cette question, tu peux te rattraper ailleurs !";
+    const extra=bonus?bonus.replace(" Tu peux quand même finir la série !","").trim():c>=3?"Cadeau déjà débloqué sur cette question.":"Pas de cadeau sur cette question, tu peux te rattraper ailleurs !";
     save();progA();recapA(c,extra);
   }else{
     save();progA();
