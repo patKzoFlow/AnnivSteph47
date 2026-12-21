@@ -62,6 +62,10 @@ main{max-width:980px;margin:auto;padding:22px 16px 40px}
 .badge.full{background:var(--ok)}
 .grid button.used.pic{background-size:cover;background-position:center;color:#fff;text-shadow:0 1px 4px #000;filter:grayscale(.3)}
 .left{font-size:14px;color:var(--mut);margin-top:12px}
+.foot{margin-top:28px;text-align:center;border-top:1px solid var(--line);padding-top:22px}
+.foot button{background:var(--card);color:var(--ko);border:2px solid var(--ko);font-size:18px;padding:14px 26px}
+.foot button.arm{background:var(--ko);color:#fff}
+.foot p{color:var(--mut);font-size:14px;margin:8px 0 0}
 .go{background:var(--rasp);color:#fff;font-size:19px;width:100%;margin-bottom:14px;padding:14px}
 </style>
 <main id="home">
@@ -76,7 +80,7 @@ main{max-width:980px;margin:auto;padding:22px 16px 40px}
     <section class="part"><span class="tag">Thème 1</span><h2>Le Kikadi ça</h2><p>Choisis une question. Le barillet tire une réponse mystère de la famille : à toi de trouver qui l'a écrite.</p><div class="grid" id="gA"></div><div class="left" id="lA"></div></section>
     <section class="part"><span class="tag">Thème 2</span><h2>Le Kikoné sa Steph</h2><p>La roue désigne qui va répondre, puis tu choisis la question. C'est toi qui dis si c'est juste.</p><button class="go" id="goB">Tourner la roue</button><div class="grid" id="gB"></div><div class="left" id="lB"></div></section>
   </div>
-  <p style="text-align:center;margin-top:28px"><button id="reset" style="background:transparent;color:var(--mut);font-weight:400;font-size:14px">Réinitialiser la partie</button></p>
+  <footer class="foot"><button id="reset">Tout remettre à zéro</button><p id="resetInfo">Efface la partie en cours : questions, photos et cadeaux repartent à zéro.</p></footer>
 </main>
 
 <style>
@@ -471,10 +475,15 @@ $("goB").onclick=openB;$("spinB").onclick=spinB;$("backB").onclick=home;$("homeB
 $("mClose").onclick=()=>{$("modal").hidden=true};
 $("bOk").onclick=()=>verdictB(true);$("bKo").onclick=()=>verdictB(false);
 
-let armed=false;
+let armed=false,armT=null;
 $("reset").onclick=()=>{
-  if(!armed){armed=true;$("reset").textContent="Toucher encore pour tout effacer";setTimeout(()=>{armed=false;$("reset").textContent="Réinitialiser la partie"},4000);return}
-  S={used:{},g:0,seq:makeSeq(),pend:null,gp:[]};save();armed=false;$("reset").textContent="Réinitialiser la partie";home();
+  if(!armed){armed=true;$("reset").classList.add("arm");$("reset").textContent="Confirmer : tout effacer";
+    armT=setTimeout(()=>{armed=false;$("reset").classList.remove("arm");$("reset").textContent="Tout remettre à zéro"},5000);return}
+  clearTimeout(armT);
+  S={used:{},g:0,seq:makeSeq(),pend:null,gp:[]};save();armed=false;
+  $("reset").classList.remove("arm");$("reset").textContent="Tout remettre à zéro";
+  home();$("resetInfo").textContent="C'est fait : la partie est remise à zéro.";
+  setTimeout(()=>{$("resetInfo").textContent="Efface la partie en cours : questions, photos et cadeaux repartent à zéro."},4000);
 };
 document.fonts&&document.fonts.ready.then(()=>{if(!$("playB").hidden)draw()});
 home();
