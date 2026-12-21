@@ -39,7 +39,7 @@ header p.sub{margin:12px 0 18px;opacity:.92;font-size:17px}
   <div>
     <p class="kick">Joyeux anniversaire Steph</p>
     <h1>Mais qui est-elle vraiment ?</h1>
-    <p class="sub">Choisis ton thème. Chaque question révèle une photo, chaque bonne réponse ouvre un cadeau.</p>
+    <p class="sub">Choisis ton thème. Chaque question révèle une photo, et le Kikadi ça te fait gagner tes cadeaux.</p>
     <div class="gifts"><div class="gl"><b id="gN">0</b> / 12 cadeaux ouverts</div><div class="gb" id="gB12"></div></div>
   </div>
 </div></header>
@@ -72,8 +72,8 @@ main{max-width:980px;margin:auto;padding:22px 16px 40px}
   <section class="rules"><h2>Les règles du jeu</h2>
     <div class="rg">
       <div><h3>Le Kikadi ça</h3><p>Choisis une question. Le barillet tire les réponses de la famille une par une, et tu devines qui a écrit chacune. Les surnoms déjà dévoilés se grisent. Va jusqu'au bout des 5 réponses : <b>si tu trouves au moins 3 auteurs sur 5, tu débloques un cadeau.</b> La 5e réponse est offerte. Tu peux quitter une question en cours et y revenir plus tard.</p></div>
-      <div><h3>Le Kikoné sa Steph</h3><p>La roue désigne qui va répondre, puis tu choisis la question. C'est toi qui juges : <b>chaque bonne réponse débloque un cadeau.</b></p></div>
-      <div><h3>Les cadeaux</h3><p><b>12 cadeaux</b> t'attendent. Chaque question jouée révèle une photo souvenir, et chaque cadeau débloqué une petite surprise.</p></div>
+      <div><h3>Le Kikoné sa Steph</h3><p>La roue désigne qui va répondre, puis tu choisis la question. C'est toi qui juges si c'est juste. Ici, pas de cadeau : c'est la famille qui prouve qu'elle te connaît !</p></div>
+      <div><h3>Les cadeaux</h3><p><b>12 cadeaux</b> t'attendent, un par question du Kikadi ça réussie. Chaque question jouée révèle une photo souvenir, et chaque cadeau débloqué une petite surprise.</p></div>
     </div>
   </section>
   <div class="parts">
@@ -275,7 +275,14 @@ function winGift(){
 function openGift(n,pick){
   $("mN").textContent="Cadeau n°"+n+(n===12?", le dernier !":" débloqué !");
   $("mImg").src=GP[pick]||"";$("mImg").hidden=!GP[pick];
-  $("mMsg").textContent=MSG[(n-1)%MSG.length];
+  $("mMsg").textContent=MSG[(n-1)%MSG.length];$("mClose").textContent="J'ouvre mon cadeau !";
+  $("modal").hidden=false;$("mClose").focus();
+}
+const BRAVO=["{p} connaît sa Steph !","{p} connaît sa Steph par cœur !","Bravo {p}, 20/20 en Steph-ologie !","{p} lit dans les pensées de Steph !","Avec {p}, Steph n'a plus aucun secret !","{p} a l'œil, rien ne lui échappe !","Respect {p}, c'est du grand art !","{p} mérite la médaille d'or de la Steph !","Pas de doute, {p} est fan de Steph !"];
+function openBravo(p,ph){
+  $("mN").textContent="Bonne réponse !";
+  $("mImg").src=AV[p]||"";$("mImg").hidden=!AV[p];
+  $("mMsg").textContent=ph;$("mClose").textContent="Continuer";
   $("modal").hidden=false;$("mClose").focus();
 }
 function show(v){
@@ -467,7 +474,7 @@ function pickB(n,p){
 function verdictB(ok){
   const u=S.used["B"+curB];u.ok=ok;
   const d=$("bDone");
-  if(ok){d.className="done";d.textContent="Bien trouvé "+u.p+" ! "+winGift()}
+  if(ok){d.className="done";const ph=BRAVO[(Object.keys(S.used).filter(i=>i[0]==="B"&&S.used[i].ok).length-1+BRAVO.length)%BRAVO.length].replace("{p}",u.p);d.textContent=ph;setTimeout(()=>openBravo(u.p,ph),500)}
   else{d.className="done no";d.textContent="Raté ! Steph, à toi de donner la vraie réponse."}
   save();$("bVerdict").hidden=true;d.hidden=false;$("homeB").hidden=false;showPhoto("B","B"+curB,"bPh","bPhImg");$("backB").hidden=false;
 }
